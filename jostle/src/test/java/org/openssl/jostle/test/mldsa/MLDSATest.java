@@ -181,7 +181,7 @@ public class MLDSATest
         verifier.initVerify(keyPair.getPublic());
         try
         {
-            signature.setParameter(new AlgorithmParameterSpec()
+            verifier.setParameter(new AlgorithmParameterSpec()
             {
             });
             Assertions.fail();
@@ -217,7 +217,7 @@ public class MLDSATest
         verifier.initVerify(keyPair.getPublic());
         try
         {
-            signature.setParameter(new AlgorithmParameterSpec()
+            verifier.setParameter(new AlgorithmParameterSpec()
             {
             });
             Assertions.fail();

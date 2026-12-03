@@ -164,7 +164,7 @@ public class SLHDSATest
         verifier.initVerify(keyPair.getPublic());
         try
         {
-            signature.setParameter(new AlgorithmParameterSpec()
+            verifier.setParameter(new AlgorithmParameterSpec()
             {
             });
             Assertions.fail();

@@ -556,8 +556,6 @@ public class AESAgreementTest
 
             Cipher javaEncrypt = Cipher.getInstance(xform, BouncyCastleProvider.PROVIDER_NAME);
             javaEncrypt.init(Cipher.ENCRYPT_MODE, secretKey, ivSpec);
-            Cipher javaDecrypt = Cipher.getInstance(xform, BouncyCastleProvider.PROVIDER_NAME);
-            javaDecrypt.init(Cipher.DECRYPT_MODE, secretKey, ivSpec);
 
 
             Cipher jostleEnc = Cipher.getInstance(xform, JostleProvider.PROVIDER_NAME);
