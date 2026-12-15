@@ -734,7 +734,7 @@ public class FIPSServedSurfaceSnapshotTest
      *
      * <p><b>An unrecognised module version FAILS.</b> That is deliberate, and
      * it is what makes the supported set enforceable rather than aspirational:
-     * JSLFIPS supports 3.1.2 (the CMVP-validated module, cert #4985) and 3.5.9
+     * JSLFIPS supports 3.1.2 (the CMVP-validated module, cert #4985) and 3.5.10
      * (the LTS). Running against any other module, including 3.5.7 and 3.5.8,
      * which were earlier supported targets, stops here with an instruction to
      * decide and update the table, rather than quietly reporting a surface
@@ -752,7 +752,7 @@ public class FIPSServedSurfaceSnapshotTest
     {
         Map<String, SortedSet<String>> m = new LinkedHashMap<>();
         m.put("OpenSSL FIPS Provider 3.1.2", new TreeSet<>());
-        m.put("OpenSSL FIPS Provider 3.5.9", new TreeSet<>(Arrays.asList(
+        m.put("OpenSSL FIPS Provider 3.5.10", new TreeSet<>(Arrays.asList(
                 "SECP256R1MLKEM768", "SECP384R1MLKEM1024", "X25519MLKEM768")));
         return Collections.unmodifiableMap(m);
     }
@@ -776,7 +776,7 @@ public class FIPSServedSurfaceSnapshotTest
         SortedSet<String> expected = HYBRIDS_BY_MODULE_VERSION.get(version);
         Assertions.assertNotNull(expected,
                 "unrecognised FIPS module \"" + version + "\".\n"
-                        + "JSLFIPS supports 3.1.2 (CMVP cert #4985) and 3.5.9 (LTS). Decide whether "
+                        + "JSLFIPS supports 3.1.2 (CMVP cert #4985) and 3.5.10 (LTS). Decide whether "
                         + "this module is supported and add its expected hybrid set to "
                         + "HYBRIDS_BY_MODULE_VERSION, or test against a supported module.\n"
                         + "Known: " + HYBRIDS_BY_MODULE_VERSION.keySet());

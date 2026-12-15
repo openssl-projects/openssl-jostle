@@ -39,7 +39,7 @@ import java.util.TreeSet;
 final class FipsModuleProfile
 {
     static final String MODULE_3_1_2 = "OpenSSL FIPS Provider 3.1.2";
-    static final String MODULE_3_5_9 = "OpenSSL FIPS Provider 3.5.9";
+    static final String MODULE_3_5_10 = "OpenSSL FIPS Provider 3.5.10";
 
     private static final String SECTION = "[fips_sect]";
 
@@ -62,7 +62,7 @@ final class FipsModuleProfile
         if (loaded == null)
         {
             String v = FIPSNISelector.OpenSSLFIPSNI.moduleVersion();
-            Assertions.assertTrue(MODULE_3_1_2.equals(v) || MODULE_3_5_9.equals(v), "unmeasured module: " + v);
+            Assertions.assertTrue(MODULE_3_1_2.equals(v) || MODULE_3_5_10.equals(v), "unmeasured module: " + v);
             File cnf = new File(new File(TestUtil.fipsLibPath()).getParentFile(), "fipsmodule.cnf");
             loaded = new FipsModuleProfile(v, read(cnf), cnf.getPath());
         }

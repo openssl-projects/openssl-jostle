@@ -790,7 +790,7 @@ public class FIPSMLDSALimitTest
             Assertions.assertFalse(moduleServesMlDsa());
             return;
         }
-        Assertions.assertEquals(FipsModuleProfile.MODULE_3_5_9, profile.version());
+        Assertions.assertEquals(FipsModuleProfile.MODULE_3_5_10, profile.version());
         Assertions.assertTrue(registered);
         KeyPair kp = KeyPairGenerator.getInstance("ML-DSA-65", fips).generateKeyPair();
         byte[] msg = new byte[33];

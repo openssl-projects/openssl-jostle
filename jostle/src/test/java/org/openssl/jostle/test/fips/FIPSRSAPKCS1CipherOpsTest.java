@@ -224,7 +224,7 @@ public class FIPSRSAPKCS1CipherOpsTest
     /** Implicit rejection is a version property: the parameter entered OpenSSL in 3.2, after the 3.1.2 module. */
     private static boolean implicitRejectionAvailable()
     {
-        return FipsModuleProfile.MODULE_3_5_9.equals(FipsModuleProfile.get().version());
+        return FipsModuleProfile.MODULE_3_5_10.equals(FipsModuleProfile.get().version());
     }
 
     /**

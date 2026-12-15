@@ -786,7 +786,7 @@ public class FIPSSLHDSAAgreementTest
             Assertions.assertFalse(registered);
             return;
         }
-        Assertions.assertEquals(FipsModuleProfile.MODULE_3_5_9, profile.version());
+        Assertions.assertEquals(FipsModuleProfile.MODULE_3_5_10, profile.version());
         Assertions.assertTrue(registered);
         KeyPair kp = keyPair("SLH-DSA-SHA2-128F");
         byte[] msg = {9, 8, 7};

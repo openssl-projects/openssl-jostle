@@ -682,7 +682,7 @@ public class FIPSDSASignatureTest
     @Test
     public void refusedKeyGenerationIsAProviderException() throws Exception
     {
-        boolean capability = FipsModuleProfile.MODULE_3_5_9.equals(FipsModuleProfile.get().version());
+        boolean capability = FipsModuleProfile.MODULE_3_5_10.equals(FipsModuleProfile.get().version());
         KeyPairGenerator kpg = KeyPairGenerator.getInstance("DSA", FIPS);
         kpg.initialize(1024);
         ProviderException e = Assertions.assertThrows(ProviderException.class, kpg::generateKeyPair);

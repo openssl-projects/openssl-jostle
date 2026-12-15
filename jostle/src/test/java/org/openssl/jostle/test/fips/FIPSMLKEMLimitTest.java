@@ -489,7 +489,7 @@ public class FIPSMLKEMLimitTest
             Assertions.assertFalse(moduleServesMlKem());
             return;
         }
-        Assertions.assertEquals(FipsModuleProfile.MODULE_3_5_9, profile.version());
+        Assertions.assertEquals(FipsModuleProfile.MODULE_3_5_10, profile.version());
         Assertions.assertTrue(registered);
         KeyPair kp = KeyPairGenerator.getInstance("ML-KEM-768", fips).generateKeyPair();
         KeyGenerator sender = KeyGenerator.getInstance("ML-KEM", fips);

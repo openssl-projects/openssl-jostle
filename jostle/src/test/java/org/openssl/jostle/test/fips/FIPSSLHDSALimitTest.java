@@ -776,7 +776,7 @@ public class FIPSSLHDSALimitTest
             Assertions.assertFalse(moduleServesSlhDsa());
             return;
         }
-        Assertions.assertEquals(FipsModuleProfile.MODULE_3_5_9, profile.version());
+        Assertions.assertEquals(FipsModuleProfile.MODULE_3_5_10, profile.version());
         Assertions.assertTrue(registered);
         KeyPair kp = KeyPairGenerator.getInstance("SLH-DSA-SHA2-128F", fips).generateKeyPair();
         byte[] msg = new byte[33];

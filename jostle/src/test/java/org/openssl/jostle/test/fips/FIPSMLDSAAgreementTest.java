@@ -720,7 +720,7 @@ public class FIPSMLDSAAgreementTest
             Assertions.assertFalse(registered);
             return;
         }
-        Assertions.assertEquals(FipsModuleProfile.MODULE_3_5_9, profile.version());
+        Assertions.assertEquals(FipsModuleProfile.MODULE_3_5_10, profile.version());
         Assertions.assertTrue(registered);
         KeyPair kp = keyPair(DEFAULT_SET);
         byte[] msg = new byte[40];
