@@ -382,7 +382,7 @@ arguments may be appended to the command:
 #### With modules
 
 ```
-java --module-path jostle/build/libs/openssl-jostle-0.4.0-SNAPSHOT.jar \
+java --module-path jostle/build/libs/openssl-jostle-0.5.0-SNAPSHOT.jar \
 --enable-native-access=org.openssl.jostle.prov \
 --module org.openssl.jostle.prov/org.openssl.jostle.util.DumpInfo
 ```
@@ -392,7 +392,7 @@ java --module-path jostle/build/libs/openssl-jostle-0.4.0-SNAPSHOT.jar \
 DumpInfo
 
 Provider:
-  Info: Jostle Provider for OpenSSL v0.4.0-SNAPSHOT
+  Info: Jostle Provider for OpenSSL v0.5.0-SNAPSHOT
   Name: JSL
   OS: Linux
   Version: 6.1.153-175.280.amzn2023.x86_64
@@ -426,7 +426,7 @@ Use: --fine to emit FINE level logs, --services to list provider services groupe
 DumpInfo
 
 Provider:
-  Info: Jostle Provider for OpenSSL v0.4.0-SNAPSHOT
+  Info: Jostle Provider for OpenSSL v0.5.0-SNAPSHOT
   Name: JSL
   OS: Linux
   Version: 6.1.153-175.280.amzn2023.x86_64
@@ -458,7 +458,7 @@ java.lang.System. See [Native access](#native-access) for the flag that silences
 
 ```
 WARNING: A restricted method in java.lang.System has been called
-WARNING: java.lang.System::load has been called by org.openssl.jostle.Loader in an unnamed module (file:/home/ec2-user/build/jostle/jostle/build/libs/openssl-jostle-0.4.0-SNAPSHOT.jar)
+WARNING: java.lang.System::load has been called by org.openssl.jostle.Loader in an unnamed module (file:/home/ec2-user/build/jostle/jostle/build/libs/openssl-jostle-0.5.0-SNAPSHOT.jar)
 WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
 WARNING: Restricted methods will be blocked in a future release unless native access is enabled
 
@@ -467,14 +467,14 @@ WARNING: Restricted methods will be blocked in a future release unless native ac
 #### Java 8
 
 ```
-java -cp jostle/build/libs/openssl-jostle-0.4.0-SNAPSHOT.jar org.openssl.jostle.util.DumpInfo
+java -cp jostle/build/libs/openssl-jostle-0.5.0-SNAPSHOT.jar org.openssl.jostle.util.DumpInfo
 
 
 -------------------------------------------------------------------------------
 DumpInfo
 
 Provider:
-  Info: Jostle Provider for OpenSSL v0.4.0-SNAPSHOT
+  Info: Jostle Provider for OpenSSL v0.5.0-SNAPSHOT
   Name: JSL
   OS: Linux
   Version: 6.1.153-175.280.amzn2023.x86_64
@@ -503,7 +503,7 @@ Use: --fine to emit FINE level logs, --services to list provider services groupe
 #### java 25 -- default will use FFM
 
 ```
-java --module-path jostle/build/libs/openssl-jostle-0.4.0-SNAPSHOT.jar \
+java --module-path jostle/build/libs/openssl-jostle-0.5.0-SNAPSHOT.jar \
 --enable-native-access=org.openssl.jostle.prov \
 --module org.openssl.jostle.prov/org.openssl.jostle.util.DumpInfo
 
@@ -511,7 +511,7 @@ java --module-path jostle/build/libs/openssl-jostle-0.4.0-SNAPSHOT.jar \
 DumpInfo
 
 Provider:
-Info: Jostle Provider for OpenSSL v0.4.0-SNAPSHOT
+Info: Jostle Provider for OpenSSL v0.5.0-SNAPSHOT
 
 -- snipped
 
@@ -541,7 +541,7 @@ For example, with module loading
 
 ```
 java -Dorg.openssl.jostle.loader.interface=JNI \
---module-path jostle/build/libs/openssl-jostle-0.4.0-SNAPSHOT.jar \
+--module-path jostle/build/libs/openssl-jostle-0.5.0-SNAPSHOT.jar \
 --enable-native-access=org.openssl.jostle.prov \
 --module  org.openssl.jostle.prov/org.openssl.jostle.util.DumpInfo
 
@@ -550,7 +550,7 @@ java -Dorg.openssl.jostle.loader.interface=JNI \
 DumpInfo
 
 Provider:
-Info: Jostle Provider for OpenSSL v0.4.0-SNAPSHOT
+Info: Jostle Provider for OpenSSL v0.5.0-SNAPSHOT
 
 -- snipped
 
@@ -574,7 +574,7 @@ A jar for one architecture carries the libraries of that architecture only. Here
 are absent for the platform the JVM reports, as they are for the `aarch64` jar on Windows x64:
 
 ```
-java -Dos.name="Windows 11" -Dos.arch=amd64 -cp openssl-jostle-0.4.0-SNAPSHOT.jar org.openssl.jostle.util.DumpInfo
+java -Dos.name="Windows 11" -Dos.arch=amd64 -cp openssl-jostle-0.5.0-SNAPSHOT.jar org.openssl.jostle.util.DumpInfo
 Nov 24, 2026 11:25:58 AM org.openssl.jostle.Loader loadImpl
 WARNING: no native libraries for os: 'Windows 11' and arch: 'amd64' in this jar ('/native/windows/x86_64/libcrypto-3-x64.dll' is absent), use the openssl-jostle jar published for this architecture
 Exception in thread "main" java.lang.IllegalStateException: no access to native library: no native libraries for os: 'Windows 11' and arch: 'amd64' in this jar ('/native/windows/x86_64/libcrypto-3-x64.dll' is absent), use the openssl-jostle jar published for this architecture
