@@ -138,6 +138,12 @@ final class AlternativeIssuerFixtures
         x2ByA = cert("X2_byA", "CN=Root A", a, "CN=CA X", x2, true, -1, 365);
     }
 
+    /** A clean CRL of Root A and one of CA X, with one thisUpdate: a tie group, so a built path is confirmed. */
+    List<X509CRL> cleanTiedCrls() throws Exception
+    {
+        return Arrays.asList(crl("CN=Root A", a), crl("CN=CA X", x));
+    }
+
     /** n further leaves issued by CA X, named leaf0 to leaf(n-1). */
     List<X509Certificate> leaves(int n) throws Exception
     {

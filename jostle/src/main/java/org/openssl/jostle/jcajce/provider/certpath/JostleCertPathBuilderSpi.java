@@ -38,6 +38,7 @@ import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.PKIXBuilderParameters;
 import java.security.cert.PKIXCertPathBuilderResult;
+import java.security.cert.PKIXCertPathChecker;
 import java.security.cert.PKIXCertPathValidatorResult;
 import java.security.cert.TrustAnchor;
 import java.security.cert.X509CertSelector;
@@ -64,6 +65,12 @@ import java.util.Set;
  * certificate supplied. Parameter handling is shared with
  * {@link JostleCertPathValidatorSpi} — see its javadoc for what is honoured,
  * refused and ignored, all of which applies here too.
+ * <p>
+ * The caller's {@code PKIXCertPathChecker}s run on each candidate path after
+ * OpenSSL has verified it, as in the validator: a fresh fetch, {@code init(false)}
+ * and one walk per distinct candidate chain. A candidate a checker rejects is a
+ * failed candidate, and the search goes on to another, as BouncyCastle's
+ * builder does.
  */
 public class JostleCertPathBuilderSpi
     extends CertPathBuilderSpi
@@ -129,6 +136,8 @@ public class JostleCertPathBuilderSpi
         }
         PKIXBuilderParameters pkix = (PKIXBuilderParameters) params;
         CertPathParams.refuseUnsupported(pkix);
+        // Refuses a PKIXRevocationChecker before any work; each candidate fetches its own clones.
+        CertPathCheckers.of(pkix);
 
         CertSelector selector = pkix.getTargetCertConstraints();
         if (selector == null)
@@ -395,6 +404,8 @@ public class JostleCertPathBuilderSpi
         private final List<X509CRL> builderCrls;
         /** Each chain re-verified as a path, by its encodings, with its outcome: never verified twice. */
         private final Map<List<ByteBuffer>, Attempt> confirmations = new HashMap<List<ByteBuffer>, Attempt>();
+        /** Each chain the caller's checkers have walked, by its encodings, with the rejection or null. */
+        private final Map<List<ByteBuffer>, Exception> checked = new HashMap<List<ByteBuffer>, Exception>();
         private final List<byte[]> anchors = new ArrayList<byte[]>();
         private final List<X509Certificate> anchorCerts = new ArrayList<X509Certificate>();
         private final List<Attempt> failures = new ArrayList<Attempt>();
@@ -607,11 +618,7 @@ public class JostleCertPathBuilderSpi
         private Attempt confirm(Attempt attempt)
                 throws CertPathBuilderException, InvalidAlgorithmParameterException
         {
-            List<ByteBuffer> key = new ArrayList<ByteBuffer>(attempt.chain.size());
-            for (byte[] der : attempt.chain)
-            {
-                key.add(ByteBuffer.wrap(der));
-            }
+            List<ByteBuffer> key = keyOf(attempt.chain);
             if (confirmations.containsKey(key))
             {
                 return confirmations.get(key);
@@ -887,6 +894,17 @@ public class JostleCertPathBuilderSpi
                     return out;
                 }
                 CertPath cp = cf.generateCertPath(pathCerts);
+                Exception rejected = checkersOn(out.chain, cp);
+                if (rejected != null)
+                {
+                    // A failed attempt, not the end of the build: the outer catch would end it.
+                    out.failure = rejected;
+                    if (rejected instanceof CertPathValidatorException)
+                    {
+                        out.errorDepth = ((CertPathValidatorException) rejected).getIndex();
+                    }
+                    return out;
+                }
                 PKIXCertPathValidatorResult vr = new PKIXCertPathValidatorResult(
                         call.resolveAnchor(pkix), null, pathCerts.get(0).getPublicKey());
                 out.result = new PKIXCertPathBuilderResult(cp, vr.getTrustAnchor(), call.policyTree(),
@@ -905,6 +923,47 @@ public class JostleCertPathBuilderSpi
             {
                 throw new CertPathBuilderException("the policy tree could not be decoded", e);
             }
+        }
+
+        /**
+         * The caller's checkers over one candidate chain: a fresh fetch, init(false) and one walk, once per
+         * distinct chain, so a confirmation does not run them again. The rejection, or null. A RuntimeException
+         * from a checker fails the candidate too, as BouncyCastle's builder treats it.
+         */
+        private Exception checkersOn(List<byte[]> chain, CertPath path) throws InvalidAlgorithmParameterException
+        {
+            List<ByteBuffer> key = keyOf(chain);
+            if (checked.containsKey(key))
+            {
+                return checked.get(key);
+            }
+            Exception rejected = null;
+            try
+            {
+                List<PKIXCertPathChecker> checkers = CertPathCheckers.of(pkix);
+                CertPathCheckers.init(checkers);
+                CertPathCheckers.walk(checkers, path);
+            }
+            catch (CertPathValidatorException e)
+            {
+                rejected = e;
+            }
+            catch (RuntimeException e)
+            {
+                rejected = e;
+            }
+            checked.put(key, rejected);
+            return rejected;
+        }
+
+        private List<ByteBuffer> keyOf(List<byte[]> chain)
+        {
+            List<ByteBuffer> key = new ArrayList<ByteBuffer>(chain.size());
+            for (byte[] der : chain)
+            {
+                key.add(ByteBuffer.wrap(der));
+            }
+            return key;
         }
 
         private boolean isAnchor(byte[] der)

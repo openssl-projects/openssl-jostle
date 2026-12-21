@@ -109,10 +109,11 @@ public class CertPathContractTest
      * valid (it asserts NIST-test-policy-1 throughout), and an initial set
      * that excludes that policy under explicit policy refuses it, so the
      * inputs reach the check rather than being ignored. A PKIXCertPathChecker
-     * is still refused.
+     * that accepts every certificate leaves the path valid; the checker contract
+     * is CertPathCheckerAgreementTest's.
      */
     @Test
-    public void policyInputsAreHonouredAndCheckersRefused() throws Exception
+    public void policyInputsAreHonouredAndAnAcceptingCheckerLeavesThePathValid() throws Exception
     {
         PKIXParameters explicit = anchoredAtRoot();
         explicit.setExplicitPolicyRequired(true);
@@ -178,8 +179,7 @@ public class CertPathContractTest
             {
             }
         });
-        Assertions.assertThrows(InvalidAlgorithmParameterException.class,
-                () -> validator().validate(goodPath(), checkers));
+        validator().validate(goodPath(), checkers);
     }
 
     /** V3: anchor name constraints cannot be applied here, so they are refused. */

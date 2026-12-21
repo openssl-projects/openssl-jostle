@@ -22,10 +22,10 @@ import org.openssl.jostle.jcajce.provider.JostleProvider;
  * Every one of these is refused rather than ignored, because ignoring returns
  * a green result for a check that never ran.
  * <p>
- * Revocation is no longer among them — CRL checking is honoured over the whole
- * path. What still keeps OCSP and a caller-driven revocation policy out is the
- * {@code PKIXCertPathChecker} refusal below, which is what
- * {@code PKIXRevocationChecker} arrives as.
+ * Revocation is no longer among them: CRL checking is honoured over the whole
+ * path. A {@code PKIXCertPathChecker} list is honoured too, and its
+ * {@code PKIXRevocationChecker} refusal, which keeps OCSP out, is in
+ * {@link CertPathCheckers#of}.
  */
 final class CertPathParams
 {
@@ -35,11 +35,6 @@ final class CertPathParams
 
     static void refuseUnsupported(PKIXParameters pkix) throws InvalidAlgorithmParameterException
     {
-        if (pkix.getCertPathCheckers() != null && !pkix.getCertPathCheckers().isEmpty())
-        {
-            throw new InvalidAlgorithmParameterException(
-                    "PKIXCertPathChecker is not supported yet");
-        }
         String sigProvider = pkix.getSigProvider();
         if (sigProvider != null && !JostleProvider.PROVIDER_NAME.equals(sigProvider))
         {

@@ -75,11 +75,21 @@ block length and matches BouncyCastle, so derivations agree beyond the first
 block. Only the bare `id-shake128` / `id-shake256` OIDs are taken; the `-len`
 forms carry an output length nothing here reads.
 
+Certificate policies are processed on every validation: the initial policy
+set, explicit policy, policy mapping and any-policy inhibition are honoured.
+
+A `PKIXCertPathChecker` list is honoured by the validator and the builder, as
+BouncyCastle runs it: `init(false)` on every checker, then each certificate
+from the anchor side to the target. The checkers see a path only after OpenSSL
+has accepted all of it, so on a path OpenSSL refuses no certificate is checked.
+Each `check` call gets an empty set of unresolved critical extensions, because
+OpenSSL has already refused any it does not handle. In the builder, a candidate
+path a checker rejects is a failed candidate and the search goes on.
+
 Not covered, and refused rather than ignored so a caller never gets a green
-result for a check that never ran: policy processing (initial policy set,
-explicit policy, policy mapping and any-policy inhibition), and
-`PKIXCertPathChecker` — which is also what keeps `PKIXRevocationChecker`, and
-so OCSP, out. `getRevocationChecker()` throws `UnsupportedOperationException`.
+result for a check that never ran: a `PKIXRevocationChecker` in the checker
+list, and so OCSP. `getRevocationChecker()` throws
+`UnsupportedOperationException`.
 
 Two details a caller comparing us with the JDK will notice. The revocation
 DATE and REASON CODE are not surfaced: the JDK's exception carries a

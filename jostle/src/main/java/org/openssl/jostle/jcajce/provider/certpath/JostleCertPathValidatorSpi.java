@@ -22,6 +22,7 @@ import java.security.cert.CertPathValidatorSpi;
 import java.security.cert.CertSelector;
 import java.security.cert.CertStoreException;
 import java.security.cert.Certificate;
+import java.security.cert.PKIXCertPathChecker;
 import java.security.cert.PKIXCertPathValidatorResult;
 import java.security.cert.PKIXParameters;
 import java.security.cert.PolicyNode;
@@ -55,10 +56,23 @@ import org.openssl.jostle.jcajce.provider.binding.ProviderBinding;
  * policyMappingInhibited and anyPolicyInhibited are passed to OpenSSL; an empty
  * initial set means any policy.
  * <p>
+ * <b>Also honoured: {@code PKIXCertPathChecker}s</b>, run as BouncyCastle runs
+ * them: {@code init(false)} on every checker before the target constraints are
+ * checked and before OpenSSL is called, then each certificate from the anchor
+ * side to the target, every checker in list order. A checker's rejection is a
+ * {@code CertPathValidatorException} naming the path and the certificate's
+ * index; see {@link CertPathCheckers} for its cause. Each {@code check} call
+ * gets a fresh, empty set of unresolved critical extensions, because OpenSSL
+ * has already refused any it does not handle.
+ * <p>
+ * <b>Differs from BouncyCastle:</b> the checkers see the path only after
+ * OpenSSL has accepted all of it. On a path OpenSSL refuses, no {@code check}
+ * call is made, where BouncyCastle would already have checked the
+ * certificates on the anchor side of the failing one.
+ * <p>
  * <b>Refused typed</b>, rather than ignored, because ignoring it would return
- * a green result for a check that never ran: a non-empty
- * {@code PKIXCertPathChecker} list, which is also what keeps
- * {@code PKIXRevocationChecker}, and so OCSP, out.
+ * a green result for a check that never ran: a {@code PKIXRevocationChecker}
+ * in the checker list, and so OCSP.
  * <p>
  * <b>sigProvider</b> is accepted only when null or this provider's name, and
  * refused typed otherwise: OpenSSL performs the signature verification, so no
@@ -131,6 +145,7 @@ public class JostleCertPathValidatorSpi
         }
         PKIXParameters pkix = (PKIXParameters) params;
         CertPathParams.refuseUnsupported(pkix);
+        List<PKIXCertPathChecker> checkers = CertPathCheckers.of(pkix);
 
         if (!"X.509".equals(certPath.getType()))
         {
@@ -153,6 +168,7 @@ public class JostleCertPathValidatorSpi
             // here — the assert must be unreachable from a caller.
             throw new CertPathValidatorException("certification path is empty");
         }
+        CertPathCheckers.init(checkers);
         CertSelector target = pkix.getTargetCertConstraints();
         if (target != null && !target.match(certs.get(0)))
         {
@@ -218,6 +234,7 @@ public class JostleCertPathValidatorSpi
         // P4: the validator does not rebuild. A chain OpenSSL completed
         // differently is a failure OF THE GIVEN PATH, not a success.
         call.assertBuiltChainMatches(certs, certPath);
+        CertPathCheckers.walk(checkers, certPath);
 
         TrustAnchor anchor = call.resolveAnchor(pkix);
         PolicyNode tree;

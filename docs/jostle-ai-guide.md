@@ -2171,9 +2171,10 @@ Assertions.assertEquals(root, result.getTrustAnchor().getTrustedCert());
 ## CertPathValidator
 
 PKIX path validation. Revocation is checked by default, against CRLs from the caller's `CertStore`s, so a
-certificate with no usable CRL fails rather than passing. Policy processing and `PKIXCertPathChecker` are not
-supported and are refused rather than ignored. The PKITS certificates are valid 2010 to 2030, so the examples
-validate at a fixed date.
+certificate with no usable CRL fails rather than passing. Certificate policies are processed on every
+validation. A `PKIXCertPathChecker` runs on each certificate after OpenSSL has accepted the path; a
+`PKIXRevocationChecker` is refused rather than ignored. The PKITS certificates are valid 2010 to 2030, so the
+examples validate at a fixed date.
 
 Imports used in this section:
 
