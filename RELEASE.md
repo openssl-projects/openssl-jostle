@@ -1,28 +1,33 @@
-# Release 0.4.0
+# Release 0.5.0
 
 This release of OpenSSL Jostle, a Java JCA/JCE provider that delegates its cryptography to
-OpenSSL through a native interface, moves the build to OpenSSL 3.5.10.
+OpenSSL through a native interface, runs the caller's `PKIXCertPathChecker`s in PKIX path
+validation and building.
 
 - Two providers: `JSL`, backed by the OpenSSL default provider, and `JSLFIPS`, backed by the
-  OpenSSL FIPS provider with the 3.1.2 and 3.5.10 modules supported. The 3.5.9 module, supported
-  in 0.3.0, is replaced by 3.5.10.
+  OpenSSL FIPS provider with the 3.1.2 and 3.5.10 modules supported.
 - Built against OpenSSL 3.5.10.
 - Runs on Java 8 to Java 25: the JNI bridge on every JDK, the FFM bridge on Java 25. Building
   needs Java 25.
-- Published as `org.openssl.jostle:openssl-jostle:0.4.0` with a classifier per architecture,
+- Published as `org.openssl.jostle:openssl-jostle:0.5.0` with a classifier per architecture,
   `x86_64` or `aarch64`. Each bundle is a self-contained multi-release jar holding that
   architecture's native libraries: Linux (glibc 2.28 or later) and macOS 14 or later in both,
   and Windows in the `x86_64` bundle.
 - Licensed under the Apache License 2.0.
 
-What changed since 0.3.0:
+What changed since 0.4.0:
 
-- When the jar holds no native libraries for the platform the JVM reports, the provider's
-  IllegalStateException states the reason: it names the operating system, the architecture and
-  the absent library, and points to the jar published for that architecture.
-- With the loader interface property set to `none` the provider binds the JNI interface. When
-  no interface library is bound, the exception says the JNI interface library is the one to
-  supply.
+- The PKIX CertPathValidator and CertPathBuilder of `JSL` honour a `PKIXCertPathChecker` list
+  (0.4.0 refused one with an InvalidAlgorithmParameterException). Each checker is initialised,
+  then given each certificate from the anchor side to the target, after OpenSSL has accepted the
+  path. A rejection is reported as a CertPathValidatorException naming the path and the index
+  of the certificate, as BouncyCastle reports it. This is what a TLS trust manager that adds its
+  own checker needs.
+- Each check is given an empty set of unresolved critical extensions, because OpenSSL has
+  already refused any critical extension it does not handle.
+- In the builder, a candidate path a checker rejects is passed over and another candidate is
+  tried.
+- A `PKIXRevocationChecker` in the list is refused with an InvalidAlgorithmParameterException.
 
 Where to look next:
 
@@ -53,7 +58,7 @@ all ten. The same files are published to Maven Central.
 The certificate is on keys.openpgp.org. With GnuPG:
 
     gpg --keyserver hkps://keys.openpgp.org --recv-keys D2DECB48746D30B1FAA8E019D750061273B8C1DB
-    gpg --verify openssl-jostle-0.4.0-x86_64.jar.asc openssl-jostle-0.4.0-x86_64.jar
+    gpg --verify openssl-jostle-0.5.0-x86_64.jar.asc openssl-jostle-0.5.0-x86_64.jar
 
 A good result reports `Good signature from "OpenSSL Jostle <jostle@openssl-jostle.org>"` and a
 `Primary key fingerprint` matching the one above. gpg also warns that the key is not certified
@@ -64,7 +69,7 @@ With Sequoia:
 
     sq network keyserver search --output jostle.pgp D2DECB48746D30B1FAA8E019D750061273B8C1DB
     sq verify --signer-file jostle.pgp \
-        --signature-file openssl-jostle-0.4.0-x86_64.jar.asc openssl-jostle-0.4.0-x86_64.jar
+        --signature-file openssl-jostle-0.5.0-x86_64.jar.asc openssl-jostle-0.5.0-x86_64.jar
 
 To check the whole download at once, run this in the directory holding the files:
 
@@ -80,6 +85,38 @@ JDK to load Jostle as a JCE provider. OpenJDK does not require provider signing.
 a second key for it. On a stock OpenJDK, `jarsigner -verify` prints `jar verified.` together with
 a PKIX path-building warning. That warning is expected, because Oracle's JCE root is not in
 OpenJDK's `cacerts`.
+
+## Release 0.4.0
+
+This release of OpenSSL Jostle, a Java JCA/JCE provider that delegates its cryptography to
+OpenSSL through a native interface, moves the build to OpenSSL 3.5.10.
+
+- Two providers: `JSL`, backed by the OpenSSL default provider, and `JSLFIPS`, backed by the
+  OpenSSL FIPS provider with the 3.1.2 and 3.5.10 modules supported. The 3.5.9 module, supported
+  in 0.3.0, is replaced by 3.5.10.
+- Built against OpenSSL 3.5.10.
+- Runs on Java 8 to Java 25: the JNI bridge on every JDK, the FFM bridge on Java 25. Building
+  needs Java 25.
+- Published as `org.openssl.jostle:openssl-jostle:0.4.0` with a classifier per architecture,
+  `x86_64` or `aarch64`. Each bundle is a self-contained multi-release jar holding that
+  architecture's native libraries: Linux (glibc 2.28 or later) and macOS 14 or later in both,
+  and Windows in the `x86_64` bundle.
+- Licensed under the Apache License 2.0.
+
+What changed since 0.3.0:
+
+- When the jar holds no native libraries for the platform the JVM reports, the provider's
+  IllegalStateException states the reason: it names the operating system, the architecture and
+  the absent library, and points to the jar published for that architecture.
+- With the loader interface property set to `none` the provider binds the JNI interface. When
+  no interface library is bound, the exception says the JNI interface library is the one to
+  supply.
+
+Where to look next:
+
+- `README.md`: building, installing, and the loader properties.
+- `SERVICES.md`: every service each provider registers.
+- `docs/jostle-ai-guide.md`: runnable worked examples for JSL and JSLFIPS.
 
 ## Release 0.3.0
 
