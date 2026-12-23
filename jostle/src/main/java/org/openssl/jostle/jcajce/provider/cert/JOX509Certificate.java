@@ -20,6 +20,7 @@ import javax.security.auth.x500.X500Principal;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.math.BigInteger;
+import java.net.InetAddress;
 import org.openssl.jostle.jcajce.provider.binding.ProviderBinding;
 
 import java.security.Principal;
@@ -516,10 +517,9 @@ class JOX509Certificate
      * two-element lists, each {@code [tagNumber, value]}.
      *
      * <p>RFC 5280 §4.2.1.6 {@code GeneralName} is a CHOICE, so the context tag
-     * number IS the name type. The JCA renders types 1, 2, 6 and 8 as Strings
-     * and hands back the raw DER for the rest; type 4 (directoryName) is
-     * rendered as an X.500 name, which is why it is built through
-     * {@link X500Principal} here rather than left as bytes.
+     * number IS the name type. Types 1, 2, 4, 6, 7 and 8 are Strings; the rest
+     * are bytes. An iPAddress that is not 4 or 16 octets is left out, and the
+     * result is null when no entry remains, as BouncyCastle does.
      */
     private Collection<List<?>> generalNames(byte[] value, String what)
         throws CertificateParsingException
@@ -557,8 +557,12 @@ class JOX509Certificate
                     // separately rather than picking one rendering.
                     entry.add(new X500Principal(body).getName());
                     break;
-                case 7:     // iPAddress, raw octets
-                    entry.add(Arrays.clone(body));
+                case 7:     // iPAddress: dotted quad or eight hexadecimal groups
+                    if (body.length != 4 && body.length != 16)
+                    {
+                        continue;
+                    }
+                    entry.add(InetAddress.getByAddress(body).getHostAddress());
                     break;
                 case 8:     // registeredID
                     entry.add(new Der.Reader(Der.tlv(Der.OBJECT_IDENTIFIER, body))
@@ -569,6 +573,10 @@ class JOX509Certificate
                     break;
                 }
                 out.add(Collections.unmodifiableList(entry));
+            }
+            if (out.isEmpty())
+            {
+                return null;
             }
             return Collections.unmodifiableCollection(out);
         }
