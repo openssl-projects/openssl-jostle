@@ -517,9 +517,12 @@ class JOX509Certificate
      * two-element lists, each {@code [tagNumber, value]}.
      *
      * <p>RFC 5280 §4.2.1.6 {@code GeneralName} is a CHOICE, so the context tag
-     * number IS the name type. Types 1, 2, 4, 6, 7 and 8 are Strings; the rest
-     * are bytes. An iPAddress that is not 4 or 16 octets is left out, and the
-     * result is null when no entry remains, as BouncyCastle does.
+     * number IS the name type. Types 1, 2, 4, 6, 7 and 8 are Strings; types 0, 3
+     * and 5 are the whole DER-encoded entry. An iPAddress that is not 4 or 16
+     * octets is left out, and the result is null when no entry remains. An entry
+     * that is not context-specific, has a tag above 8, or has the wrong form for
+     * its type refuses the extension; an iPAddress may be either form. All as
+     * BouncyCastle does.
      */
     private Collection<List<?>> generalNames(byte[] value, String what)
         throws CertificateParsingException
@@ -538,6 +541,15 @@ class JOX509Certificate
             {
                 int tag = seq.peekTag();
                 int type = tag & 0x1F;
+                if ((tag & 0xC0) != 0x80 || type > 8)
+                {
+                    throw new IOException("unknown GeneralName tag 0x" + Integer.toHexString(tag));
+                }
+                boolean constructed = (tag & 0x20) != 0;
+                if (type != 7 && constructed != (type == 0 || type == 3 || type == 4 || type == 5))
+                {
+                    throw new IOException("GeneralName tag 0x" + Integer.toHexString(tag) + " has the wrong form");
+                }
                 byte[] body = seq.readTLV(tag, "GeneralName").remaining();
                 List<Object> entry = new ArrayList<Object>(2);
                 entry.add(Integer.valueOf(type));
@@ -558,18 +570,19 @@ class JOX509Certificate
                     entry.add(new X500Principal(body).getName());
                     break;
                 case 7:     // iPAddress: dotted quad or eight hexadecimal groups
-                    if (body.length != 4 && body.length != 16)
+                    byte[] address = constructed ? joinedSegments(body) : body;
+                    if (address.length != 4 && address.length != 16)
                     {
                         continue;
                     }
-                    entry.add(InetAddress.getByAddress(body).getHostAddress());
+                    entry.add(InetAddress.getByAddress(address).getHostAddress());
                     break;
                 case 8:     // registeredID
                     entry.add(new Der.Reader(Der.tlv(Der.OBJECT_IDENTIFIER, body))
                             .readObjectIdentifier("registeredID"));
                     break;
-                default:    // otherName, x400Address, ediPartyName: raw DER
-                    entry.add(Arrays.clone(body));
+                default:    // otherName, x400Address, ediPartyName: the whole entry
+                    entry.add(Der.tlv(tag, body));
                     break;
                 }
                 out.add(Collections.unmodifiableList(entry));
@@ -584,6 +597,29 @@ class JOX509Certificate
         {
             throw new CertificateParsingException("unable to decode " + what, e);
         }
+    }
+
+    /**
+     * The contents of a constructed iPAddress: primitive OCTET STRING segments,
+     * joined, as BouncyCastle reads it. Anything else inside is refused. The
+     * result is never longer than {@code body}.
+     */
+    private static byte[] joinedSegments(byte[] body) throws IOException
+    {
+        byte[] joined = new byte[body.length];
+        int length = 0;
+        Der.Reader segments = new Der.Reader(body);
+        while (!segments.atEnd())
+        {
+            if (segments.peekTag() != Der.OCTET_STRING)
+            {
+                throw new IOException("constructed iPAddress holds a non-OCTET STRING element");
+            }
+            byte[] segment = segments.readTLV(Der.OCTET_STRING, "iPAddress segment").remaining();
+            System.arraycopy(segment, 0, joined, length, segment.length);
+            length += segment.length;
+        }
+        return Arrays.copyOf(joined, length);
     }
 
     // --- X509Extension ---

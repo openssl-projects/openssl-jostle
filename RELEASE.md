@@ -28,6 +28,13 @@ What changed since 0.4.0:
 - In the builder, a candidate path a checker rejects is passed over and another candidate is
   tried.
 - A `PKIXRevocationChecker` in the list is refused with an InvalidAlgorithmParameterException.
+- In certificates from both providers, `getSubjectAlternativeNames()` and
+  `getIssuerAlternativeNames()` return an iPAddress entry as text, as BouncyCastle and the JDK do
+  (0.4.0 returned its octets). An address that is not 4 or 16 octets is left out.
+- An otherName, x400Address or ediPartyName entry is returned as the whole encoded entry, as
+  BouncyCastle returns it.
+- Both methods return null when the extension holds no entry, or none remains. An entry with an
+  unknown tag or the wrong encoding is reported as a CertificateParsingException.
 
 Where to look next:
 
