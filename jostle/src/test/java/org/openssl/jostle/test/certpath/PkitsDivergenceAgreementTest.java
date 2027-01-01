@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.openssl.jostle.jcajce.provider.JostleProvider;
+import org.openssl.jostle.util.Properties;
 
 import java.security.Security;
 import java.security.cert.CertPath;
@@ -95,8 +96,9 @@ public class PkitsDivergenceAgreementTest
      * 4.6.4 has a CA whose basicConstraints is not marked critical. RFC 5280
      * 4.2.1.9 says a conforming CA MUST mark it critical, and
      * X509_V_FLAG_X509_STRICT enforces that on the relying side — so we refuse
-     * with error 89 where BouncyCastle is lenient and accepts. We are the
-     * conforming side; strict stays on (Megan, 2026-09-09).
+     * with error 89 where BouncyCastle is lenient and accepts. Strict is the
+     * default; with org.openssl.jostle.certpath.strict false the path is
+     * accepted, as PKITS and BouncyCastle expect.
      */
     @Test
     public void nonCriticalBasicConstraintsIsRefusedUnderStrictAndAcceptedByBouncyCastle() throws Exception
@@ -115,6 +117,17 @@ public class PkitsDivergenceAgreementTest
 
         Assertions.assertTrue(validatesWith(BouncyCastleProvider.PROVIDER_NAME, c),
                 "BouncyCastle is expected to accept a non-critical basicConstraints");
+
+        Properties.setThreadOverride(CertPathStrictPropertyTest.STRICT, false);
+        try
+        {
+            Assertions.assertTrue(validatesWith(JostleProvider.PROVIDER_NAME, c),
+                    "with strict off the path must validate, as PKITS expects");
+        }
+        finally
+        {
+            Properties.removeThreadOverride(CertPathStrictPropertyTest.STRICT);
+        }
     }
 
     /**

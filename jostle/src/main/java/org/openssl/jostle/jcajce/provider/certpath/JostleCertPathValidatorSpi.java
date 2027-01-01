@@ -43,7 +43,8 @@ import org.openssl.jostle.jcajce.provider.binding.ProviderBinding;
  * <h2>Parameters</h2>
  * <b>Honoured:</b> the validation date ({@code getDate()}, else now); the trust
  * anchors, which must carry a certificate; {@code X509_V_FLAG_X509_STRICT},
- * always on.
+ * on by default and off when the property
+ * {@code org.openssl.jostle.certpath.strict} is {@code false}.
  * <p>
  * <b>Also honoured: revocation.</b> {@code isRevocationEnabled()} — which
  * defaults to TRUE — turns on CRL checking for the WHOLE path, over the CRLs
@@ -190,8 +191,8 @@ public class JostleCertPathValidatorSpi
         }
         CertPathCall call = CertPathCall.build(pkix, certs, new CrlOrder(binding, pkix, crls).forPath(certs), extras);
         int rc = ni.ni_verify(call.der, call.sizes, call.count, call.crlCount, call.anchorCount,
-                call.timeSecs, 1, call.revocation, call.policyFlags, call.policies, call.policyCount,
-                call.chainOut, call.outInfo, call.treeOut);
+                call.timeSecs, CertPathCall.strictFlag(), call.revocation, call.policyFlags, call.policies,
+                call.policyCount, call.chainOut, call.outInfo, call.treeOut);
 
         if (rc == ErrorCode.JO_CRL_DECODE_FAILED.getCode())
         {

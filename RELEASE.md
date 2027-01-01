@@ -28,6 +28,9 @@ What changed since 0.4.0:
 - In the builder, a candidate path a checker rejects is passed over and another candidate is
   tried.
 - A `PKIXRevocationChecker` in the list is refused with an InvalidAlgorithmParameterException.
+- The property `org.openssl.jostle.certpath.strict`, set to `false`, turns off OpenSSL's strict
+  path checking in the PKIX CertPathValidator and CertPathBuilder of `JSL`. Strict checking stays
+  the default.
 - In certificates from both providers, `getSubjectAlternativeNames()` and
   `getIssuerAlternativeNames()` return an iPAddress entry as text, as BouncyCastle and the JDK do
   (0.4.0 returned its octets). An address that is not 4 or 16 octets is left out.

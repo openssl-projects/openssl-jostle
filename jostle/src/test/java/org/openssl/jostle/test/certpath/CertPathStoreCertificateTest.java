@@ -120,11 +120,11 @@ public class CertPathStoreCertificateTest
         Date to = new Date(System.currentTimeMillis() + 365 * day);
         JcaX509v3CertificateBuilder b = new JcaX509v3CertificateBuilder(
                 issuer, serial, from, to, subject, subjectKp.getPublic());
-        // Critical, because X509_V_FLAG_X509_STRICT is always on here.
+        // Critical, because X509_V_FLAG_X509_STRICT is on by default.
         b.addExtension(Extension.basicConstraints, true, new BasicConstraints(true));
         b.addExtension(Extension.keyUsage, true,
                 new KeyUsage(KeyUsage.keyCertSign | KeyUsage.cRLSign));
-        // X509_V_FLAG_X509_STRICT is always on here, and without an AKID the
+        // X509_V_FLAG_X509_STRICT is on by default, and without an AKID the
         // verdict is code 85 MISSING_AUTHORITY_KEY_IDENTIFIER — the fixture
         // would then measure nothing about CertStores.
         addKeyIds(b, subjectKp, issuerKp);

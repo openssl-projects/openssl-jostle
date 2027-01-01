@@ -91,7 +91,7 @@ import java.util.List;
  *
  * <p><b>Every certificate carries a subject and authority key identifier and
  * a critical basicConstraints</b>, because this provider validates under
- * {@code X509_V_FLAG_X509_STRICT}: without them the verdict is code 85 or 89
+ * {@code X509_V_FLAG_X509_STRICT} by default: without them the verdict is code 85 or 89
  * and the fixture would measure the fixture rather than the path.
  *
  * <p>Nothing here asserts an outcome. The families and shapes are material;

@@ -62,8 +62,9 @@ import javax.security.auth.x500.X500Principal;
  * separate CRL-signing certificate must stay ahead of another certificate of that name (the CA's own, renewed or
  * cross-certified), or the CRL fails its signature and the answer changes. It is evaluated only among certificates that
  * already have a route, only where a name has several of them and a supplied CRL names it; an unrouted certificate
- * whose key verifies a forged CRL gains nothing. Strict checking is always on, so OpenSSL refuses an issuer that cannot
- * issue, and every certificate above the target on a valid path can issue and has a route: the order loses no valid
+ * whose key verifies a forged CRL gains nothing. OpenSSL refuses an intermediate that cannot issue whether or not
+ * strict checking ({@code org.openssl.jostle.certpath.strict}) is on, and an anchor is a route source that is not
+ * ordered, so every certificate above the target on a valid path can issue and has a route: the order loses no valid
  * path. A route needs the bound provider's own Signature to verify each edge, so a path through a signature algorithm
  * it does not serve has no route and is ordered after, never dropped; a certificate the provider cannot decode is
  * likewise unverified, ordered last by its encoding, never an error.

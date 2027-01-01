@@ -75,6 +75,10 @@ block length and matches BouncyCastle, so derivations agree beyond the first
 block. Only the bare `id-shake128` / `id-shake256` OIDs are taken; the `-len`
 forms carry an output length nothing here reads.
 
+Paths are checked with OpenSSL's strict flag by default, in the validator and the builder; the
+property `org.openssl.jostle.certpath.strict` set to `false` turns it off. `README.md` lists what
+it refuses.
+
 Certificate policies are processed on every validation: the initial policy
 set, explicit policy, policy mapping and any-policy inhibition are honoured.
 

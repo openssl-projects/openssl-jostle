@@ -12,6 +12,7 @@
 package org.openssl.jostle.jcajce.provider.certpath;
 
 import org.openssl.jostle.util.Arrays;
+import org.openssl.jostle.util.Properties;
 import org.openssl.jostle.util.asn1.Der;
 
 import java.io.ByteArrayInputStream;
@@ -54,6 +55,12 @@ final class CertPathCall
     /** Mirrors CERTPATH_MAX_POLICIES in certpath.h: an allocation bound, not a functional limit. */
     static final int MAX_POLICIES = 256;
 
+    /**
+     * Strict path checking is on unless this property reads {@code false}; any other value, and a refused read, leave
+     * it on. Read once per validate or build call, so a thread override applies to that thread's next call.
+     */
+    static final String STRICT_PROPERTY = "org.openssl.jostle.certpath.strict";
+
     final byte[] der;
     final int[] sizes;
     final int count;
@@ -93,6 +100,12 @@ final class CertPathCall
         // in `der` can never appear in it.
         this.chainOut = new byte[certBytes];
         this.outInfo = new int[count + CertPathNI.OUT_INFO_HEADER];
+    }
+
+    /** The {@code strict} argument of {@link CertPathNI#ni_verify}: 0 only when {@link #STRICT_PROPERTY} is false. */
+    static int strictFlag()
+    {
+        return Properties.isOverrideSetTo(STRICT_PROPERTY, false) ? 0 : 1;
     }
 
     /**

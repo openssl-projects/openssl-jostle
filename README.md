@@ -922,6 +922,38 @@ host OpenSSL is used only when it is loaded under that name; otherwise set
 "org.openssl.jostle.loader.interface" to "none" and supply a private copy of the interface library
 re-pointed at the host OpenSSL with install_name_tool.
 
+#### Property: "org.openssl.jostle.certpath.strict"
+
+The PKIX `CertPathValidator` and `CertPathBuilder` of `JSL` check paths with OpenSSL's
+`X509_V_FLAG_X509_STRICT` by default. Set this property to `false` to turn that off. Any other
+value leaves strict checking on, as does a read of the property that is refused.
+
+The property is read on every validation and every build. It can be set in three places, read in
+this order:
+
+1. the `java.security` file, or `Security.setProperty`;
+2. the calling thread, with `org.openssl.jostle.util.Properties.setThreadOverride`;
+3. the command line, with `-Dorg.openssl.jostle.certpath.strict=false`.
+
+With strict checking on, a path is refused when it holds any of these:
+
+- a certificate below the anchor with no authority key identifier;
+- a CA certificate, the anchor included, with no subject key identifier;
+- a CA certificate with no keyUsage;
+- a CA certificate whose basicConstraints is not critical, the anchor included;
+- a pathLenConstraint on a certificate that is not a CA, or on one without keyCertSign;
+- an end-entity certificate with keyCertSign;
+- an empty subject without a critical subjectAlternativeName;
+- an empty subjectAlternativeName;
+- an empty issuer name;
+- extensions in a certificate that is not version 3;
+- a version 1 anchor.
+
+With strict checking off, these paths are accepted. BouncyCastle accepts them too, except the empty
+issuer and the extensions outside version 3, which its certificate factory refuses. Two shapes that
+BouncyCastle accepts are refused either way: an anchor with no basicConstraints, as `keytool` makes
+by default, and a certificate whose key has explicit EC parameters.
+
 #### "org.openssl.jostle.ossl_prov"
 
 Use this property to set the name of the OpenSSL provider module after loading.

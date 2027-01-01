@@ -411,6 +411,8 @@ public class JostleCertPathBuilderSpi
         private final List<Attempt> failures = new ArrayList<Attempt>();
         /** The verified order of the pool, shared with the validator. */
         private final VerifiedOrder ranking;
+        /** Read once per build, so every attempt of one build checks alike. */
+        private final int strict = CertPathCall.strictFlag();
         private int retriesTotal;
         String stoppedBy;
 
@@ -833,7 +835,7 @@ public class JostleCertPathBuilderSpi
         {
             Attempt out = new Attempt();
             int rc = ni.ni_verify(call.der, call.sizes, call.count, call.crlCount, call.anchorCount,
-                    call.timeSecs, 1, call.revocation, call.policyFlags, call.policies, call.policyCount,
+                    call.timeSecs, strict, call.revocation, call.policyFlags, call.policies, call.policyCount,
                     call.chainOut, call.outInfo, call.treeOut);
             if (rc == ErrorCode.JO_CERT_DECODE_FAILED.getCode())
             {
