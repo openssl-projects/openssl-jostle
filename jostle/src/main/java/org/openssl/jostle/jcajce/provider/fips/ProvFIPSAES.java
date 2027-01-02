@@ -98,12 +98,16 @@ class ProvFIPSAES
 
         provider.addAlgorithmImplementation("Cipher", "AES128", AESBlockCipherSpi.class.getName(), generalAesAttributes,
                 (arg) -> new AESBlockCipherSpi(FIPSNISelector.BlockCipherNI, OSSLCipher.AES128, OSSLMode.ECB, provider));
-        provider.addAlias("Cipher", "AES128", NISTObjectIdentifiers.id_aes128_ECB);
+        provider.addAlgorithmImplementation("Cipher", NISTObjectIdentifiers.id_aes128_ECB,
+                AESBlockCipherSpi.class.getName(), generalAesAttributes,
+                (arg) -> new AESBlockCipherSpi(FIPSNISelector.BlockCipherNI, OSSLCipher.AES128, OSSLMode.ECB,
+                        provider, true));
         provider.addAlgorithmImplementation("KeyGenerator", "AES128", AESKeyGenerator.class.getName(), generalAesAttributes,
                 (arg) -> new AESKeyGenerator(128, provider.getDefaultSecureRandom()));
         provider.addAlias("KeyGenerator", "AES128", NISTObjectIdentifiers.id_aes128_ECB, NISTObjectIdentifiers.id_aes128_CBC, NISTObjectIdentifiers.id_aes128_GCM, NISTObjectIdentifiers.id_aes128_wrap, NISTObjectIdentifiers.id_aes128_wrap_pad, NISTObjectIdentifiers.id_aes128_CCM);
         provider.addAlgorithmImplementation("Cipher", NISTObjectIdentifiers.id_aes128_CBC, AESBlockCipherSpi.class.getName(), generalAesAttributes,
-                (arg) -> new AESBlockCipherSpi(FIPSNISelector.BlockCipherNI, OSSLCipher.AES128, OSSLMode.CBC, provider));
+                (arg) -> new AESBlockCipherSpi(FIPSNISelector.BlockCipherNI, OSSLCipher.AES128, OSSLMode.CBC,
+                        provider, true));
         provider.addAlgorithmImplementation("Cipher", NISTObjectIdentifiers.id_aes128_GCM, AESBlockCipherSpi.class.getName(), generalAesAttributes,
                 (arg) -> new AESBlockCipherSpi(FIPSNISelector.BlockCipherNI, OSSLCipher.AES128, OSSLMode.GCM, provider));
         provider.addAlgorithmImplementation("Cipher", NISTObjectIdentifiers.id_aes128_wrap, AESBlockCipherSpi.class.getName(), wrapAesAttributes,
@@ -113,12 +117,16 @@ class ProvFIPSAES
 
         provider.addAlgorithmImplementation("Cipher", "AES192", AESBlockCipherSpi.class.getName(), generalAesAttributes,
                 (arg) -> new AESBlockCipherSpi(FIPSNISelector.BlockCipherNI, OSSLCipher.AES192, OSSLMode.ECB, provider));
-        provider.addAlias("Cipher", "AES192", NISTObjectIdentifiers.id_aes192_ECB);
+        provider.addAlgorithmImplementation("Cipher", NISTObjectIdentifiers.id_aes192_ECB,
+                AESBlockCipherSpi.class.getName(), generalAesAttributes,
+                (arg) -> new AESBlockCipherSpi(FIPSNISelector.BlockCipherNI, OSSLCipher.AES192, OSSLMode.ECB,
+                        provider, true));
         provider.addAlgorithmImplementation("KeyGenerator", "AES192", AESKeyGenerator.class.getName(), generalAesAttributes,
                 (arg) -> new AESKeyGenerator(192, provider.getDefaultSecureRandom()));
         provider.addAlias("KeyGenerator", "AES192", NISTObjectIdentifiers.id_aes192_ECB, NISTObjectIdentifiers.id_aes192_CBC, NISTObjectIdentifiers.id_aes192_GCM, NISTObjectIdentifiers.id_aes192_wrap, NISTObjectIdentifiers.id_aes192_wrap_pad, NISTObjectIdentifiers.id_aes192_CCM);
         provider.addAlgorithmImplementation("Cipher", NISTObjectIdentifiers.id_aes192_CBC, AESBlockCipherSpi.class.getName(), generalAesAttributes,
-                (arg) -> new AESBlockCipherSpi(FIPSNISelector.BlockCipherNI, OSSLCipher.AES192, OSSLMode.CBC, provider));
+                (arg) -> new AESBlockCipherSpi(FIPSNISelector.BlockCipherNI, OSSLCipher.AES192, OSSLMode.CBC,
+                        provider, true));
         provider.addAlgorithmImplementation("Cipher", NISTObjectIdentifiers.id_aes192_GCM, AESBlockCipherSpi.class.getName(), generalAesAttributes,
                 (arg) -> new AESBlockCipherSpi(FIPSNISelector.BlockCipherNI, OSSLCipher.AES192, OSSLMode.GCM, provider));
         provider.addAlgorithmImplementation("Cipher", NISTObjectIdentifiers.id_aes192_wrap, AESBlockCipherSpi.class.getName(), wrapAesAttributes,
@@ -128,12 +136,16 @@ class ProvFIPSAES
 
         provider.addAlgorithmImplementation("Cipher", "AES256", AESBlockCipherSpi.class.getName(), generalAesAttributes,
                 (arg) -> new AESBlockCipherSpi(FIPSNISelector.BlockCipherNI, OSSLCipher.AES256, OSSLMode.ECB, provider));
-        provider.addAlias("Cipher", "AES256", NISTObjectIdentifiers.id_aes256_ECB);
+        provider.addAlgorithmImplementation("Cipher", NISTObjectIdentifiers.id_aes256_ECB,
+                AESBlockCipherSpi.class.getName(), generalAesAttributes,
+                (arg) -> new AESBlockCipherSpi(FIPSNISelector.BlockCipherNI, OSSLCipher.AES256, OSSLMode.ECB,
+                        provider, true));
         provider.addAlgorithmImplementation("KeyGenerator", "AES256", AESKeyGenerator.class.getName(), generalAesAttributes,
                 (arg) -> new AESKeyGenerator(256, provider.getDefaultSecureRandom()));
         provider.addAlias("KeyGenerator", "AES256", NISTObjectIdentifiers.id_aes256_ECB, NISTObjectIdentifiers.id_aes256_CBC, NISTObjectIdentifiers.id_aes256_GCM, NISTObjectIdentifiers.id_aes256_wrap, NISTObjectIdentifiers.id_aes256_wrap_pad, NISTObjectIdentifiers.id_aes256_CCM);
         provider.addAlgorithmImplementation("Cipher", NISTObjectIdentifiers.id_aes256_CBC, AESBlockCipherSpi.class.getName(), generalAesAttributes,
-                (arg) -> new AESBlockCipherSpi(FIPSNISelector.BlockCipherNI, OSSLCipher.AES256, OSSLMode.CBC, provider));
+                (arg) -> new AESBlockCipherSpi(FIPSNISelector.BlockCipherNI, OSSLCipher.AES256, OSSLMode.CBC,
+                        provider, true));
         provider.addAlgorithmImplementation("Cipher", NISTObjectIdentifiers.id_aes256_GCM, AESBlockCipherSpi.class.getName(), generalAesAttributes,
                 (arg) -> new AESBlockCipherSpi(FIPSNISelector.BlockCipherNI, OSSLCipher.AES256, OSSLMode.GCM, provider));
         provider.addAlgorithmImplementation("Cipher", NISTObjectIdentifiers.id_aes256_wrap, AESBlockCipherSpi.class.getName(), wrapAesAttributes,

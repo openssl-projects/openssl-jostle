@@ -17,6 +17,10 @@ OpenSSL Jostle supports running on Java 1.8 to Java 25, and requires [Java 25](h
 
 See [SERVICES.md](SERVICES.md)
 
+A block cipher asked for by a name with no padding part, such as `Cipher.getInstance("AES")`, runs in ECB
+with PKCS#7 padding, as BouncyCastle does. A block cipher asked for by an object identifier takes
+no padding unless the transformation names one. To run without padding, name it, as in `AES/ECB/NoPadding`.
+
 ## Using Jostle with an AI coding assistant
 
 If you use an AI coding assistant to write code against Jostle, point it at

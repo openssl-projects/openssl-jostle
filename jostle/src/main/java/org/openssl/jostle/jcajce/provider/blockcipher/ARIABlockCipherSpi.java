@@ -55,6 +55,12 @@ public class ARIABlockCipherSpi extends BlockCipherSpi
         super(NISelector.BlockCipherNI, cipher, mode, "ARIA", providerInstance);
     }
 
+    /** For a registration under an object identifier ({@code identifier} true): ECB and CBC take no default padding. */
+    public ARIABlockCipherSpi(OSSLCipher cipher, OSSLMode mode, Provider providerInstance, boolean identifier)
+    {
+        super(NISelector.BlockCipherNI, cipher, mode, "ARIA", providerInstance, identifier);
+    }
+
     protected void determineOSSLCipher(int keySize) throws InvalidKeyException
     {
 

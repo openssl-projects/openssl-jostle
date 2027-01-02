@@ -81,6 +81,10 @@ public class FIPSServedSurfaceSnapshotTest
             "AlgorithmParameters.RSASSA-PSS",
             "CertificateFactory.X.509",
             "Cipher.1.2.840.113549.3.7",   // Triple-DES, capability-gated (see TDES_GATED)
+            // ECB identifiers: primaries of their own, so they take no default padding.
+            "Cipher.2.16.840.1.101.3.4.1.1",
+            "Cipher.2.16.840.1.101.3.4.1.21",
+            "Cipher.2.16.840.1.101.3.4.1.41",
             "Cipher.2.16.840.1.101.3.4.1.2",
             "Cipher.2.16.840.1.101.3.4.1.22",
             "Cipher.2.16.840.1.101.3.4.1.25",

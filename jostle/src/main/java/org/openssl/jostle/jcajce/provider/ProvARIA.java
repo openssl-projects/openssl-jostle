@@ -44,16 +44,28 @@ class ProvARIA
                 (arg) -> new SymmetricKeyGenerator("ARIA", 256, 128, 192, 256));
 
         provider.addAlgorithmImplementation("Cipher", "ARIA128", ARIABlockCipherSpi.class.getName(), generalAttributes, (arg) -> new ARIABlockCipherSpi(OSSLCipher.ARIA128, OSSLMode.ECB, provider));
-        provider.addAlias("Cipher", "ARIA128", NSRIObjectIdentifiers.id_aria128_ecb);
-        provider.addAlgorithmImplementation("Cipher", NSRIObjectIdentifiers.id_aria128_cbc, ARIABlockCipherSpi.class.getName(), generalAttributes, (arg) -> new ARIABlockCipherSpi(OSSLCipher.ARIA128, OSSLMode.CBC, provider));
+        provider.addAlgorithmImplementation("Cipher", NSRIObjectIdentifiers.id_aria128_ecb,
+                ARIABlockCipherSpi.class.getName(), generalAttributes,
+                (arg) -> new ARIABlockCipherSpi(OSSLCipher.ARIA128, OSSLMode.ECB, provider, true));
+        provider.addAlgorithmImplementation("Cipher", NSRIObjectIdentifiers.id_aria128_cbc,
+                ARIABlockCipherSpi.class.getName(), generalAttributes,
+                (arg) -> new ARIABlockCipherSpi(OSSLCipher.ARIA128, OSSLMode.CBC, provider, true));
 
         provider.addAlgorithmImplementation("Cipher", "ARIA192", ARIABlockCipherSpi.class.getName(), generalAttributes, (arg) -> new ARIABlockCipherSpi(OSSLCipher.ARIA192, OSSLMode.ECB, provider));
-        provider.addAlias("Cipher", "ARIA192", NSRIObjectIdentifiers.id_aria192_ecb);
-        provider.addAlgorithmImplementation("Cipher", NSRIObjectIdentifiers.id_aria192_cbc, ARIABlockCipherSpi.class.getName(), generalAttributes, (arg) -> new ARIABlockCipherSpi(OSSLCipher.ARIA192, OSSLMode.CBC, provider));
+        provider.addAlgorithmImplementation("Cipher", NSRIObjectIdentifiers.id_aria192_ecb,
+                ARIABlockCipherSpi.class.getName(), generalAttributes,
+                (arg) -> new ARIABlockCipherSpi(OSSLCipher.ARIA192, OSSLMode.ECB, provider, true));
+        provider.addAlgorithmImplementation("Cipher", NSRIObjectIdentifiers.id_aria192_cbc,
+                ARIABlockCipherSpi.class.getName(), generalAttributes,
+                (arg) -> new ARIABlockCipherSpi(OSSLCipher.ARIA192, OSSLMode.CBC, provider, true));
 
         provider.addAlgorithmImplementation("Cipher", "ARIA256", ARIABlockCipherSpi.class.getName(), generalAttributes, (arg) -> new ARIABlockCipherSpi(OSSLCipher.ARIA256, OSSLMode.ECB, provider));
-        provider.addAlias("Cipher", "ARIA256", NSRIObjectIdentifiers.id_aria256_ecb);
-        provider.addAlgorithmImplementation("Cipher", NSRIObjectIdentifiers.id_aria256_cbc, ARIABlockCipherSpi.class.getName(), generalAttributes, (arg) -> new ARIABlockCipherSpi(OSSLCipher.ARIA256, OSSLMode.CBC, provider));
+        provider.addAlgorithmImplementation("Cipher", NSRIObjectIdentifiers.id_aria256_ecb,
+                ARIABlockCipherSpi.class.getName(), generalAttributes,
+                (arg) -> new ARIABlockCipherSpi(OSSLCipher.ARIA256, OSSLMode.ECB, provider, true));
+        provider.addAlgorithmImplementation("Cipher", NSRIObjectIdentifiers.id_aria256_cbc,
+                ARIABlockCipherSpi.class.getName(), generalAttributes,
+                (arg) -> new ARIABlockCipherSpi(OSSLCipher.ARIA256, OSSLMode.CBC, provider, true));
 
         // ARIA/CCM — see ProvAES note on the dedicated CCM SPI.
         provider.addAlgorithmImplementation("Cipher", "ARIA/CCM/NoPadding",

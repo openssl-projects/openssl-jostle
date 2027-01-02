@@ -28,6 +28,10 @@ What changed since 0.4.0:
 - In the builder, a candidate path a checker rejects is passed over and another candidate is
   tried.
 - A `PKIXRevocationChecker` in the list is refused with an InvalidAlgorithmParameterException.
+- A block cipher asked for by a name with no padding part (`AES`, `DESede`, `ARIA`, `CAMELLIA`, `SM4`
+  and their sized forms) now uses PKCS#7 padding, so its output differs from earlier releases. Object
+  identifiers are unchanged and take no padding. Ask for the transformation with its padding, such as
+  `AES/ECB/NoPadding`, to keep the earlier behaviour.
 - The property `org.openssl.jostle.certpath.strict`, set to `false`, turns off OpenSSL's strict
   path checking in the PKIX CertPathValidator and CertPathBuilder of `JSL`. Strict checking stays
   the default.

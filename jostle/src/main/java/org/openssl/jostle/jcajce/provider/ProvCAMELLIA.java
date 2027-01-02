@@ -46,14 +46,20 @@ class ProvCAMELLIA
                 SymmetricKeyGenerator.class.getName(), generalAttributes,
                 (arg) -> new SymmetricKeyGenerator("CAMELLIA", 256, 128, 192, 256));
         provider.addAlgorithmImplementation("Cipher", "CAMELLIA128", CAMELLIABlockCipherSpi.class.getName(), generalAttributes, (arg) -> new CAMELLIABlockCipherSpi(OSSLCipher.CAMELLIA128, OSSLMode.ECB, provider));
-        provider.addAlgorithmImplementation("Cipher", NTTObjectIdentifiers.id_camellia128_cbc, CAMELLIABlockCipherSpi.class.getName(), generalAttributes, (arg) -> new CAMELLIABlockCipherSpi(OSSLCipher.CAMELLIA128, OSSLMode.CBC, provider));
+        provider.addAlgorithmImplementation("Cipher", NTTObjectIdentifiers.id_camellia128_cbc,
+                CAMELLIABlockCipherSpi.class.getName(), generalAttributes,
+                (arg) -> new CAMELLIABlockCipherSpi(OSSLCipher.CAMELLIA128, OSSLMode.CBC, provider, true));
 
         provider.addAlgorithmImplementation("Cipher", "CAMELLIA192", CAMELLIABlockCipherSpi.class.getName(), generalAttributes, (arg) -> new CAMELLIABlockCipherSpi(OSSLCipher.CAMELLIA192, OSSLMode.ECB, provider));
-        provider.addAlgorithmImplementation("Cipher", NTTObjectIdentifiers.id_camellia192_cbc, CAMELLIABlockCipherSpi.class.getName(), generalAttributes, (arg) -> new CAMELLIABlockCipherSpi(OSSLCipher.CAMELLIA192, OSSLMode.CBC, provider));
+        provider.addAlgorithmImplementation("Cipher", NTTObjectIdentifiers.id_camellia192_cbc,
+                CAMELLIABlockCipherSpi.class.getName(), generalAttributes,
+                (arg) -> new CAMELLIABlockCipherSpi(OSSLCipher.CAMELLIA192, OSSLMode.CBC, provider, true));
 
         provider.addAlgorithmImplementation("Cipher", "CAMELLIA256", CAMELLIABlockCipherSpi.class.getName(), generalAttributes, (arg) -> new CAMELLIABlockCipherSpi(OSSLCipher.CAMELLIA256, OSSLMode.ECB, provider));
 
-        provider.addAlgorithmImplementation("Cipher", NTTObjectIdentifiers.id_camellia256_cbc, CAMELLIABlockCipherSpi.class.getName(), generalAttributes, (arg) -> new CAMELLIABlockCipherSpi(OSSLCipher.CAMELLIA256, OSSLMode.CBC, provider));
+        provider.addAlgorithmImplementation("Cipher", NTTObjectIdentifiers.id_camellia256_cbc,
+                CAMELLIABlockCipherSpi.class.getName(), generalAttributes,
+                (arg) -> new CAMELLIABlockCipherSpi(OSSLCipher.CAMELLIA256, OSSLMode.CBC, provider, true));
 
         // IV AlgorithmParameters under the bare family name — CAMELLIA had NONE
         // before MT-18, so getParameters() threw IllegalStateException.

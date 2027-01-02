@@ -100,7 +100,7 @@ class ProvFIPSDESede
                 provider.addAlgorithmImplementation("Cipher", DES_EDE3_CBC_OID,
                         DESedeBlockCipherSpi.class.getName(), generalAttributes,
                         (arg) -> new DESedeBlockCipherSpi(FIPSNISelector.BlockCipherNI,
-                                OSSLCipher.DES_EDE3, OSSLMode.CBC, provider)));
+                                OSSLCipher.DES_EDE3, OSSLMode.CBC, provider, true)));
 
         // Key bytes come from the module's own approved DRBG (the provider's
         // DEFAULT SecureRandom service) rather than a JDK SecureRandom.

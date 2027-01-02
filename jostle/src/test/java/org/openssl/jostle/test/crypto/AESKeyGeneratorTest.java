@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.openssl.jostle.jcajce.provider.JostleProvider;
 import org.openssl.jostle.util.Arrays;
 
+import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
@@ -214,9 +215,18 @@ public class AESKeyGeneratorTest
         // Wrong-key roundtrip must fail — guards against a stub Cipher
         // that ignored the key entirely.
         SecretKey other = keyGen.generateKey();
+        // The bare name pads, so a wrong key usually fails the padding check instead.
         Cipher wrongDec = Cipher.getInstance("AES", JostleProvider.PROVIDER_NAME);
         wrongDec.init(Cipher.DECRYPT_MODE, other);
-        byte[] wrongPt = wrongDec.doFinal(ct);
+        byte[] wrongPt;
+        try
+        {
+            wrongPt = wrongDec.doFinal(ct);
+        }
+        catch (BadPaddingException e)
+        {
+            wrongPt = null;
+        }
         Assertions.assertFalse(Arrays.areEqual(msg, wrongPt),
                 "decrypting with a different key must not yield the original plaintext");
     }

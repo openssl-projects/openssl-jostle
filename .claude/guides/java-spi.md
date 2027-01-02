@@ -248,6 +248,15 @@ registrations were an omission rather than a decision — the neighbouring
 consumer — but the behaviour is right, so the omission is now the documented
 position.
 
+The same holds for the ECB identifiers, which are registrations of their own so
+the SPI can tell them from the names: an identifier registration passes the
+marker and gets no default padding. A NAME with no padding part (AES, DESede,
+TripleDES, ARIA, CAMELLIA, SM4 and the sized forms) pads with PKCS#7 in ECB or
+CBC, as BouncyCastle does (SunJCE too, for AES and DESede); every other mode stays unpadded. The default
+is decided in one place, `BlockCipherSpi.effectivePadding`, from the mode and the
+marker, never from a table of names. A new identifier registration in ECB or CBC
+passes the marker; an alias to a name would inherit the name's padding.
+
 **THE RULE HAS ONE BOUNDARY, added 2026-09-01 after a provider-wide survey measured two cases where BouncyCastle is the non-canonical side: match BouncyCastle's type UNLESS BOUNCYCASTLE DIVERGES FROM THE JCE CONTRACT.** Where BC is wrong, JCE-canonical wins and the divergence is pinned in BOTH halves.
 
 Both instances came from the same 235-cell measurement, and neither is arguable:

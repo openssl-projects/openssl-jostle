@@ -89,6 +89,12 @@ public class DESedeBlockCipherSpi extends BlockCipherSpi
         super(NISelector.BlockCipherNI, cipher, mode, DESEDE, providerInstance);
     }
 
+    /** For a registration under an object identifier ({@code identifier} true): ECB and CBC take no default padding. */
+    public DESedeBlockCipherSpi(OSSLCipher cipher, OSSLMode mode, Provider providerInstance, boolean identifier)
+    {
+        super(NISelector.BlockCipherNI, cipher, mode, DESEDE, providerInstance, identifier);
+    }
+
     public DESedeBlockCipherSpi(BlockCipherNI blockCipherNi,
                                 Provider providerInstance)
     {
@@ -100,6 +106,13 @@ public class DESedeBlockCipherSpi extends BlockCipherSpi
                                 Provider providerInstance)
     {
         super(blockCipherNi, cipher, mode, DESEDE, providerInstance);
+    }
+
+    /** For a registration under an object identifier ({@code identifier} true): ECB and CBC take no default padding. */
+    public DESedeBlockCipherSpi(BlockCipherNI blockCipherNi, OSSLCipher cipher, OSSLMode mode,
+                                Provider providerInstance, boolean identifier)
+    {
+        super(blockCipherNi, cipher, mode, DESEDE, providerInstance, identifier);
     }
 
     protected void determineOSSLCipher(int keySize) throws InvalidKeyException

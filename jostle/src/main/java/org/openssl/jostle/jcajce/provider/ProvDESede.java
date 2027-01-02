@@ -100,7 +100,7 @@ class ProvDESede
         safeRegister("Cipher." + DES_EDE3_CBC_OID + " (OID, CBC-locked)", () ->
                 provider.addAlgorithmImplementation("Cipher", DES_EDE3_CBC_OID,
                         DESedeBlockCipherSpi.class.getName(), generalAttributes,
-                        (arg) -> new DESedeBlockCipherSpi(OSSLCipher.DES_EDE3, OSSLMode.CBC, provider)));
+                        (arg) -> new DESedeBlockCipherSpi(OSSLCipher.DES_EDE3, OSSLMode.CBC, provider, true)));
 
         safeRegister("KeyGenerator.DESede", () ->
                 provider.addAlgorithmImplementation("KeyGenerator", "DESede",

@@ -53,7 +53,11 @@ class BlockCipherSpi extends CipherSpi
 
     // CCM asked for through setMode: setPadding then refuses, and init refuses until another mode is set.
     private boolean ccmRequested;
-    int padding;
+    /** The padding the caller named; {@link #PADDING_NOT_SET} until engineSetPadding runs. */
+    int padding = PADDING_NOT_SET;
+    static final int PADDING_NOT_SET = -1;
+    /** Reached by an object identifier, which takes no default padding. */
+    private final boolean identifierRegistration;
     OSSLBlockCipherRefWrapper refWrapper;
     int opMode;
 
@@ -142,6 +146,7 @@ class BlockCipherSpi extends CipherSpi
         mandatedCipher = null;
         mandatedMode = null;
         this.keyAlgorithm = expectedKeyAlgorithm;
+        this.identifierRegistration = false;
     }
 
     BlockCipherSpi(OSSLCipher osslCipher, String expectedKeyAlgorithm)
@@ -162,6 +167,7 @@ class BlockCipherSpi extends CipherSpi
         mandatedCipher = osslCipher;
         mandatedMode = null;
         this.keyAlgorithm = expectedKeyAlgorithm;
+        this.identifierRegistration = false;
     }
 
     BlockCipherSpi(OSSLCipher osslCipher, OSSLMode osslMode, String expectedKeyAlgorithm)
@@ -177,6 +183,17 @@ class BlockCipherSpi extends CipherSpi
     BlockCipherSpi(BlockCipherNI blockCipherNi, OSSLCipher osslCipher, OSSLMode osslMode,
                    String expectedKeyAlgorithm, Provider providerInstance)
     {
+        this(blockCipherNi, osslCipher, osslMode, expectedKeyAlgorithm, providerInstance, false);
+    }
+
+    /**
+     * @param identifierRegistration true when the registration is an object identifier: ECB and CBC then take no
+     *                               default padding, where a name with no padding part takes PKCS#7
+     */
+    BlockCipherSpi(BlockCipherNI blockCipherNi, OSSLCipher osslCipher, OSSLMode osslMode,
+                   String expectedKeyAlgorithm, Provider providerInstance, boolean identifierRegistration)
+    {
+        this.identifierRegistration = identifierRegistration;
         this.blockCipherNi = blockCipherNi;
         this.providerInstance = providerInstance;
         mandatedCipher = osslCipher;
@@ -1340,7 +1357,7 @@ class BlockCipherSpi extends CipherSpi
             }
             if (refWrapper == null)
             {
-                long ref = blockCipherNi.makeInstance(osslCipher.ordinal(), osslMode.ordinal(), padding);
+                long ref = blockCipherNi.makeInstance(osslCipher.ordinal(), osslMode.ordinal(), effectivePadding());
                 refWrapper = new OSSLBlockCipherRefWrapper(blockCipherNi, ref, osslCipher);
             }
         }
@@ -1350,6 +1367,23 @@ class BlockCipherSpi extends CipherSpi
         }
     }
 
+
+    /**
+     * The padding the native context is made with: the caller's when named, else PKCS#7 for ECB and CBC reached by
+     * a name, else none (an object identifier, or any other mode).
+     */
+    int effectivePadding()
+    {
+        if (padding != PADDING_NOT_SET)
+        {
+            return padding;
+        }
+        if (identifierRegistration)
+        {
+            return 0;
+        }
+        return (osslMode == OSSLMode.ECB || osslMode == OSSLMode.CBC) ? 1 : 0;
+    }
 
     protected static class Disposer
             extends NativeDisposer

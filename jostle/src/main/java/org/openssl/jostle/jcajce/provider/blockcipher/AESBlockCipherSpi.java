@@ -57,6 +57,12 @@ public class AESBlockCipherSpi extends BlockCipherSpi
         super(NISelector.BlockCipherNI, cipher, mode, "AES", providerInstance);
     }
 
+    /** For a registration under an object identifier ({@code identifier} true): ECB and CBC take no default padding. */
+    public AESBlockCipherSpi(OSSLCipher cipher, OSSLMode mode, Provider providerInstance, boolean identifier)
+    {
+        super(NISelector.BlockCipherNI, cipher, mode, "AES", providerInstance, identifier);
+    }
+
     //
     // NI-binding constructors for the FIPS provider: identical behaviour,
     // bound to the FIPS interface library's BlockCipherNI.
@@ -85,6 +91,13 @@ public class AESBlockCipherSpi extends BlockCipherSpi
                              Provider providerInstance)
     {
         super(blockCipherNi, cipher, mode, "AES", providerInstance);
+    }
+
+    /** For a registration under an object identifier ({@code identifier} true): ECB and CBC take no default padding. */
+    public AESBlockCipherSpi(BlockCipherNI blockCipherNi, OSSLCipher cipher, OSSLMode mode,
+                             Provider providerInstance, boolean identifier)
+    {
+        super(blockCipherNi, cipher, mode, "AES", providerInstance, identifier);
     }
 
     protected void determineOSSLCipher(int keySize) throws InvalidKeyException

@@ -1755,10 +1755,11 @@ public class ARIAAgreementTest
             byte[] keyBytes = new byte[24]; // 24 bytes -> ARIA-192
             sr.nextBytes(keyBytes);
             SecretKeySpec key = new SecretKeySpec(keyBytes, "ARIA");
-            byte[] pt = new byte[16 * (1 + sr.nextInt(6))]; // block-aligned for ECB NoPadding
+            byte[] pt = new byte[16 * (1 + sr.nextInt(6))];
             sr.nextBytes(pt);
 
-            Cipher bcEnc = Cipher.getInstance("ARIA/ECB/NoPadding", BouncyCastleProvider.PROVIDER_NAME);
+            // The bare name pads by default, as BC's ARIA does.
+            Cipher bcEnc = Cipher.getInstance("ARIA/ECB/PKCS7Padding", BouncyCastleProvider.PROVIDER_NAME);
             bcEnc.init(Cipher.ENCRYPT_MODE, key);
             byte[] bcCt = bcEnc.doFinal(pt);
 
